@@ -13,10 +13,11 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, urllib.request, hashlib
-          vids = json.load(urllib.request.urlopen("https://podcastdepsicologia.com.br/videos.json", timeout=60))
+          UA = {"User-Agent": "Mozilla/5.0 (compatible; PodcastDePsicologiaThumbs/1.0)"}
+          vids = json.load(urllib.request.urlopen(urllib.request.Request("https://podcastdepsicologia.com.br/videos.json", headers=UA), timeout=60))
           os.makedirs("thumb/yt", exist_ok=True); mud = 0
           for v in vids:
-              try: img = urllib.request.urlopen(f"https://i.ytimg.com/vi/{v}/mqdefault.jpg", timeout=30).read()
+              try: img = urllib.request.urlopen(urllib.request.Request(f"https://i.ytimg.com/vi/{v}/mqdefault.jpg", headers=UA), timeout=30).read()
               except Exception as e: print("falhou", v, e); continue
               p = f"thumb/yt/{v}.jpg"
               if not os.path.exists(p) or open(p, "rb").read() != img:
