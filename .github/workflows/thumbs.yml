@@ -1,0 +1,30 @@
+name: Atualizar thumbs do YouTube
+on:
+  schedule: [{cron: '17 9 * * *'}]   # todo dia, ~06h17 de Brasília
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar a thumb atual de cada vídeo do site
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, hashlib
+          vids = json.load(urllib.request.urlopen("https://podcastdepsicologia.com.br/videos.json", timeout=60))
+          os.makedirs("thumb/yt", exist_ok=True); mud = 0
+          for v in vids:
+              try: img = urllib.request.urlopen(f"https://i.ytimg.com/vi/{v}/mqdefault.jpg", timeout=30).read()
+              except Exception as e: print("falhou", v, e); continue
+              p = f"thumb/yt/{v}.jpg"
+              if not os.path.exists(p) or open(p, "rb").read() != img:
+                  open(p, "wb").write(img); mud += 1
+          print(len(vids), "vídeos,", mud, "thumbs novas ou alteradas")
+          PY
+      - name: Salvar
+        run: |
+          git config user.name "thumbs-bot"; git config user.email "actions@github.com"
+          git add thumb/yt
+          git diff --cached --quiet || (git commit -m "Thumbs do YouTube atualizadas" && git push)
