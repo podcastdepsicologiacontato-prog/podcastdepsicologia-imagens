@@ -22,6 +22,12 @@ jobs:
               p = f"thumb/yt/{v}.jpg"
               if not os.path.exists(p) or open(p, "rb").read() != img:
                   open(p, "wb").write(img); mud += 1
+              # versão grande (1280x720) para compartilhamento, Google Discover e feed; só existe em vídeos HD
+              try: grande = urllib.request.urlopen(urllib.request.Request(f"https://i.ytimg.com/vi/{v}/maxresdefault.jpg", headers=UA), timeout=30).read()
+              except Exception as e: print("sem versão grande", v, e); continue
+              os.makedirs("thumb/yt/max", exist_ok=True); p = f"thumb/yt/max/{v}.jpg"
+              if not os.path.exists(p) or open(p, "rb").read() != grande:
+                  open(p, "wb").write(grande); mud += 1
           print(len(vids), "vídeos,", mud, "thumbs novas ou alteradas")
           PY
       - name: Salvar
